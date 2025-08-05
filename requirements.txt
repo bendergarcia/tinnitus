@@ -1,0 +1,12 @@
+django==5.2
+django-allauth==0.52.0
+django-cors-headers
+
+djangorestframework
+djangorestframework-simplejwt
+
+drf-spectacular
+drf-spectacular[swagger-ui]
+
+psycopg2-binary==2.9.6
+python-decouple

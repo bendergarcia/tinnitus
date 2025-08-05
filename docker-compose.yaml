@@ -1,0 +1,46 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:latest
+    container_name: tin_db
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    networks:
+      - tin-network # rename to something related to your project
+    volumes:
+      - tin_pg_data:/var/lib/postgresql/data
+
+  app:
+    build: 
+      context: ./
+      dockerfile: Dockerfile
+    container_name: tin_app
+    environment:
+      - DB_NAME=${DB_NAME}
+      - DB_USER=${DB_USER}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - DB_HOST=db # the name of your db service, in this case db
+      - DB_PORT=${DB_PORT}
+      - SECRET_KEY=${SECRET_KEY}
+      - PROJECT_ENV=${PROJECT_ENV}
+      - DOMAIN=${DOMAIN}
+    command: python manage.py runserver 0.0.0.0:8000
+
+    volumes:
+      - .:/app/
+    ports:
+      - ${TIN_API_PORT}:8000
+    depends_on:
+      - db
+    networks:
+      - tin-network
+
+networks:
+  tin-network:
+    driver: bridge
+
+volumes:
+  tin_pg_data:
